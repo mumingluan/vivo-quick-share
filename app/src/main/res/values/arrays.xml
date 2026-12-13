@@ -1,0 +1,6 @@
+<resources>
+    <string-array name="module_scope">
+        <item>com.google.android.gms</item>
+        <item>com.google.android.mosey</item>
+    </string-array>
+</resources>

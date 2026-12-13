@@ -1,0 +1,6 @@
+id=vivo_quick_share
+name=vivo Quick Share · AirDrop
+version=0.2.1
+versionCode=5
+author=Axuan
+description=iQOO 15 快速分享与隔空投送互传。解锁后自动就绪，分享时才启用直连。点操作暂停并恢复 Wi-Fi，再点恢复。需同版 LSPosed 插件。
