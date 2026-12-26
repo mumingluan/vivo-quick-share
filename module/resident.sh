@@ -34,8 +34,19 @@ compatible() {
     [ -e /sys/bus/platform/drivers/cnss2/soc:qcom,cnss-vendor-wlan-wonder ]
 }
 valid_extension() {
-    pm path --user 0 "$pkg" | grep -qxF "package:$image" &&
-    match_file "$image" ac3b59b776570aa673aed462bd7dbb08cc1486adea5f5f884f848230ddf6a4be
+    # Keep the pinned system image as the trust anchor. Android verifies
+    # signing continuity when installing an update to a system package.
+    match_file "$image" ac3b59b776570aa673aed462bd7dbb08cc1486adea5f5f884f848230ddf6a4be ||
+        { tag "Bundled extension digest mismatch"; return 1; }
+    active=$(cmd package list packages -s -f --user 0 "$pkg")
+    case "$active" in
+        "package:$image=$pkg") ;;
+        package:/data/app/*/"$pkg"-*/base.apk="$pkg") ;;
+        *) tag "Missing or unexpected system extension"; return 1 ;;
+    esac
+    cmd package query-services --components --user 0 -a com.google.android.nearby.SHARING_PROVIDER -p "$pkg" |
+        grep -qxF "$pkg/.ExternalSharingService" ||
+        { tag "Sharing provider unavailable"; return 1; }
 }
 release_radio() {
     ours || return 0
@@ -262,8 +273,18 @@ while ! disabled; do
     fi
     if [ "$rc" -gt 2 ]; then
         retries=$((retries+1))
-        [ "$retries" -le 1 ] || fail "Repeated provider failure; stopped"
-        sleep 2
+        if [ "$retries" -gt 1 ]; then
+            tag "Provider unavailable; waiting for page close before retry"
+            ./observe "$uid" "$native" wait 9>&-
+            case "$?" in
+                1) retries=0 ;;
+                2) break ;;
+                3) continue ;;
+                *) fail "Cannot wait for share page close" ;;
+            esac
+        else
+            sleep 2
+        fi
     else
         retries=0
         idle_restart=0

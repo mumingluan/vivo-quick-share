@@ -50,8 +50,11 @@ int main(int argc, char **argv) {
     int server = syscall(SYS_pidfd_open, atoi(argv[2]), 0);
     if (server < 0) return 3;
     bool active = argc == 4;
-    int app = active ? (int)syscall(SYS_pidfd_open, atoi(argv[3]), 0) : -1;
-    if (active && app < 0) return 4;
+    // After a failed start, wait for the UI to close without polling or
+    // repeatedly restarting the provider while the same page stays open.
+    bool session = active && strcmp(argv[3], "wait");
+    int app = session ? (int)syscall(SYS_pidfd_open, atoi(argv[3]), 0) : -1;
+    if (session && app < 0) return 4;
     for (;;) {
         int notify = inotify_init1(IN_CLOEXEC);
         if (notify < 0) return 5;
@@ -75,7 +78,7 @@ int main(int argc, char **argv) {
             { app, POLLIN, 0 }, { ui, POLLIN, 0 }
         };
         int rc;
-        do { rc = poll(fds, 4, active ? 40000 : -1); } while (rc < 0 && errno == EINTR);
+        do { rc = poll(fds, 4, session ? 40000 : -1); } while (rc < 0 && errno == EINTR);
         if (rc < 0) return 5;
         if (rc == 0) return 6;
         if (fds[1].revents) return 3;

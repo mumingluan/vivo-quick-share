@@ -6,11 +6,11 @@
 
 | 组件 | 版本 | 用途 |
 | --- | --- | --- |
-| LSPosed 插件 | 0.3.1 | 启用快速分享入口，识别分享页面，选择直连信道 |
-| KernelSU 模块 | 0.2.1 | 挂载扩展与原生服务，按需启停直连接口 |
+| LSPosed 插件 | 0.3.4 | 提供桌面入口和接收快捷方式，识别分享页面，选择直连信道 |
+| KernelSU 模块 | 0.2.2 | 挂载扩展与原生服务，支持系统扩展的 Play 更新，按需启停直连接口 |
 | 内核模块 | 261111045327 | 将已有的 cnss2 提供端接入原厂 wonder 驱动 |
 
-两份安装包独立编号，上表为实测配套版本。测试环境为 Android 17、Google Play 服务 26.48.32、Mosey 16753、KernelSU 3.3.1、NoMount 2.1.0 和 LSPosed 2.2.2。
+两份安装包独立编号。测试环境为 Android 17、Google Play 服务 26.48.32、Mosey 16753（预装）和 90343（Google Play 更新）、KernelSU 3.3.1、NoMount 2.1.0 和 LSPosed 2.2.2。
 
 ## 安装与使用
 
@@ -20,12 +20,22 @@
 2. 确认 NoMount 已启用，使用 KernelSU 安装 ZIP，完整重启并解锁。系统需要在开机时扫描扩展、权限表和 VINTF 清单。
 3. 查看 `/data/adb/modules/vivo_quick_share/start.log`。出现 `Ready` 表示内核连接和服务已就绪。空闲时应有 `/sys/class/ieee80211/wonder`，没有活动的 `wondertap0` 和 `mosey0`。
 4. 若扩展无法启动，检查主用户下的附近设备权限，以及 `NEARBY_WIFI_DEVICES`、`BLUETOOTH_SCAN`、`BLUETOOTH_ADVERTISE` 和 `NETWORK_FACTORY` 的授权状态。
+5. Android 17 上使用 Google Play 更新版 90343 时，在系统应用权限里允许 Google 快速分享扩展（`com.google.android.mosey`）访问本地网络。模块不会替用户永久打开该权限。
+
+**桌面入口**　点按「快速分享」打开 Google 快速分享设置，长按图标选择「接收文件」进入接收页。插件在 LSPosed 中仍显示为 vivo Quick Share。如果使用抽屉模式，可从应用列表把图标拖到桌面。
 
 **发给苹果设备**　苹果端打开隔空投送「所有人，10 分钟」。从 iQOO 相册或文件管理器点「分享 → 快速分享」，选中苹果设备。
 
 **从苹果设备接收**　iQOO 保持解锁，打开 Google 快速分享的接收页。苹果端点「隔空投送」，选中这台手机，再在手机上接受。
 
 **暂停与卸载**　传输完成后退出分享页。需要立即停止时，在 KernelSU 中点本模块的「操作」，会中断当前传输、释放直连接口并卸载本模块加载的内核补丁。再点一次恢复，暂停状态跨重启保留。卸载时先暂停，再移除 KSU 模块、停用插件并完整重启。升级系统前建议先停用 KSU 模块，挂载可能早于脚本的版本检查。
+
+## Google Play 更新后收发失效
+
+- 若旧版模块的 `start.log` 出现 `Repeated provider failure; stopped`，先更新 KSU 模块和插件。0.2.2 仍校验预装 APK 的散列，同时允许 Android 识别为系统应用更新、且保留分享服务的版本。连续启动失败两次后服务会等待分享页关闭，下次进入时重试。
+- 若日志已有 `Share page active`，但两端都搜不到设备，检查 `Mosey.A` 日志。出现 `Bypassing discoverServices` 或 `Bypassing registerService` 并提示 `ACCESS_LOCAL_NETWORK is missing`，说明扩展跳过了服务发现或注册。授权后退出分享页再打开。
+- 插件检查两版选频接口的类、字段与方法签名。未知布局会记录 `Unknown provider layout` 并沿用 Google 的选频策略。后续版本仍可能需要适配。
+- 90343 在接收和发送之间切换时可能重建 `mosey0`。0.3.4 在发送搜索期间监听该接口，当网络标识变化时，在新网络上补充一次 AirDrop 服务发现，原有搜索结束时同步释放。若旧版仍搜不到对端，退出分享页等会话结束再试。
 
 ## Wi-Fi 并发
 

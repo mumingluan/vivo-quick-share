@@ -1,0 +1,8 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="receive" android:shortcutShortLabel="@string/receive_label"
+        android:icon="@drawable/ic_receive" android:enabled="true">
+        <intent android:action="com.axuan.vivoquickshare.RECEIVE"
+            android:targetPackage="com.axuan.vivoquickshare"
+            android:targetClass="com.axuan.vivoquickshare.QuickShareActivity" />
+    </shortcut>
+</shortcuts>

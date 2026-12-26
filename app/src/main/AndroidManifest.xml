@@ -1,7 +1,20 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.axuan.vivoquickshare" android:versionCode="5" android:versionName="0.3.1">
+    package="com.axuan.vivoquickshare" android:versionCode="8" android:versionName="0.3.4">
     <uses-sdk android:minSdkVersion="36" android:targetSdkVersion="37" />
-    <application android:label="vivo Quick Share" android:allowBackup="false" android:hasCode="true">
+    <application android:label="vivo Quick Share" android:icon="@mipmap/ic_share" android:allowBackup="false" android:hasCode="true">
+        <activity android:name=".QuickShareActivity" android:label="@string/launcher_label"
+            android:exported="true" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.axuan.vivoquickshare.RECEIVE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity>
         <meta-data android:name="xposedmodule" android:value="true" />
         <meta-data android:name="xposedminversion" android:value="82" />
         <meta-data android:name="xposedauthor" android:value="Axuan" />

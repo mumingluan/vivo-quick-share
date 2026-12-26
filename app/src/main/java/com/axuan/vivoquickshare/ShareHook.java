@@ -1,6 +1,7 @@
 package com.axuan.vivoquickshare;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.pm.FeatureInfo;
 import android.os.Process;
 import android.util.Log;
@@ -38,7 +39,9 @@ public final class ShareHook implements IXposedHookLoadPackage {
         String name = page.getClass().getName();
         if (!name.equals(GMS + ".nearby.sharing.main.MainActivity")
                 && !name.equals(GMS + ".nearby.sharing.receive.ReceiveActivity")) return;
-        if (!started) {
+        // The exported settings alias also points to MainActivity.
+        Intent intent = page.getIntent();
+        if (!started || (intent != null && (GMS + ".settings.SHARING").equals(intent.getAction()))) {
             visible.remove(page);
             release();
             return;
@@ -72,6 +75,7 @@ public final class ShareHook implements IXposedHookLoadPackage {
         if (Process.myUid() < 100000 && "com.google.android.mosey".equals(app.packageName)
                 && app.packageName.equals(app.processName)) {
             ChannelPolicy.install(app.classLoader);
+            if (android.os.Build.VERSION.SDK_INT >= 37) DiscoveryLink.install(app.classLoader);
             return;
         }
         if (!GMS.equals(app.packageName) || Process.myUid() >= 100000

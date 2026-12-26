@@ -1,0 +1,5 @@
+<resources>
+    <string name="launcher_label">快速分享</string>
+    <string name="receive_label">接收文件</string>
+    <string name="unavailable">无法打开快速分享，请检查 Google Play 服务是否已启用</string>
+</resources>
